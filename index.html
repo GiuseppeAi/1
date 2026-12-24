@@ -41,6 +41,10 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 .rows{list-style:none;padding:0}.rows li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:9px 0;margin:0}
 .rows a{color:inherit;overflow-wrap:anywhere}.rows b{white-space:nowrap}
 .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.links .go{padding:8px 4px;font-size:15px}
+#nocam{margin:0 0 20px}#nocam b{font-weight:700}
+#cam{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column}
+#video{flex:1;min-height:0;width:100%;object-fit:contain}
+#cam div{display:flex;gap:12px;padding:14px 16px 24px}#cam #cam-close{color:#fff;border-color:#fff}#cam button:focus-visible{outline-color:#fff}#shoot:disabled{opacity:.5}
 #hist li{align-items:center}#hist button{border:0;padding:6px 0;text-align:left;justify-content:flex-start;gap:10px}
 #hist .open{flex:1}#hist img{width:44px;height:44px;object-fit:cover;border-radius:7px;flex:none}#hist .del{font-size:14px;text-decoration:underline;flex:none}
 </style>
@@ -50,9 +54,11 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 <h1>Quanto lo pago?</h1>
 <p>Fotografa un oggetto usato. Ti dico il massimo da spendere per rivenderlo e guadagnarci.</p>
 <div class="pair" id="pickers">
-<label class="pick main">Scatta la foto<input type="file" id="cam-file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+<button class="main" id="cam-btn">Scatta la foto</button>
 <label class="pick">Scegli dalla galleria<input type="file" id="gal-file" accept="image/jpeg,image/png,image/webp"></label>
 </div>
+<section id="nocam" class="box" role="status" hidden><p><b>Qui la fotocamera non si apre.</b> Se hai appena dato il permesso, tocca di nuovo Scatta la foto. Nell’app Claude non è disponibile, quindi hai due strade:</p><ul><li>apri questa pagina nel browser del telefono, per esempio Chrome, e scatta da lì;</li><li>oppure scatta con la fotocamera del telefono, torna qui e tocca Scegli dalla galleria.</li></ul></section>
+<section id="cam" aria-label="Fotocamera" hidden><video id="video" autoplay playsinline muted></video><div><button id="cam-close">Chiudi</button><button class="main" id="shoot" disabled>Scatta</button></div></section>
 <section id="status" role="status" hidden><p id="msg"></p><button id="stop">Annulla</button> <button id="retry" hidden>Riprova</button></section>
 
 <section id="result">
@@ -60,7 +66,7 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 <div class="head"><img id="pic" alt="Foto dell'oggetto" hidden><div><h2 id="name"></h2><small id="sure"></small></div></div>
 <div class="sign"><span id="s1">Non pagarlo più di</span><b id="max"></b><span id="s2"></span></div>
 
-<div class="box" id="extra" hidden><p id="ask"></p><label class="pick">Aggiungi un'altra foto<input type="file" id="more-file" accept="image/jpeg,image/png,image/webp" capture="environment"></label></div>
+<div class="box" id="extra" hidden><p id="ask"></p><div class="two"><button id="more-btn">Scatta un'altra foto</button><label class="pick">Dalla galleria<input type="file" id="more-file" accept="image/jpeg,image/png,image/webp"></label></div></div>
 
 <div class="box">
 <label class="f" for="price">Quanto ti chiedono? (€)<input id="price" inputmode="decimal" autocomplete="off" placeholder="Per esempio 8"></label>
@@ -159,7 +165,7 @@ Rispondi solo con questo JSON:
 {"riconosciuto":true,"nome":"marca, tipo e modello","sicurezza":"alta|media|bassa","usato_min":10,"usato_max":15,"spese":0,"controlli":["...","...","..."],"vendita":"dove, se spedire o consegnare a mano, e in che periodo","ricerca":"parole per cercarlo negli annunci","foto_extra":"","online":[{"dove":"negozio, nuovo o usato","prezzo":12.5,"url":"https://..."}]}
 Se non c'è un oggetto riconoscibile usa "riconosciuto":false e spiega in "foto_extra" che foto serve.`;
 const ERR={not_granted:'Per riconoscere gli oggetti devi permettere alla pagina di usare Claude. Ricarica la pagina e accetta la richiesta.',rate_limited:'Hai raggiunto un limite di utilizzo. Riprova più tardi.',session_expired:'Accedi di nuovo a Claude e riprova.',image_rejected:'Questa foto non si può leggere. Provane un’altra.',refused:'Non posso valutare questa foto. Prova con un altro oggetto.',sampling_disabled:'Claude non è disponibile per questo account.',images_unavailable:'Qui non è possibile inviare foto. Apri la pagina nell’app Claude o su claude.ai.'};
-const busy=on=>{for(const i of['cam-file','gal-file','more-file'])$(i).disabled=on;$('pickers').hidden=on;$('stop').hidden=!on;$('retry').hidden=on||!pending.length};
+const busy=on=>{for(const i of['cam-btn','more-btn','gal-file','more-file'])$(i).disabled=on;$('pickers').hidden=on;$('stop').hidden=!on;$('retry').hidden=on||!pending.length};
 const say=t=>{$('status').hidden=!t;$('msg').textContent=t};
 const run=async()=>{
  if(ctl)return;const mine=ctl=new AbortController();const shots=pending,prev=item;
@@ -184,11 +190,28 @@ const run=async()=>{
   else say(ERR[e?.code]||'Qualcosa è andato storto. Riprova.');
  }finally{ctl=null;busy(false);if(!$('status').hidden)$('status').scrollIntoView({block:'center'});else $('result').scrollIntoView()}
 };
-const take=async(e,add)=>{const f=e.target.files[0];e.target.value='';if(!f||ctl)return;
+const take=async(f,add)=>{if(!f||ctl)return;$('nocam').hidden=true;
  try{const big=await shrink(f,1500,.88),sm=await shrink(f,160,.7);const s={blob:await big.blob(),thumb:sm.url()};if(ctl)return;pending=add?[...blobs,s]:[s]}
  catch{pending=[];busy(false);say('Questa foto non si può leggere. Provane un’altra in JPG o PNG.');return}
  run()};
-$('cam-file').onchange=$('gal-file').onchange=e=>take(e);$('more-file').onchange=e=>take(e,true);
+const picked=add=>e=>{const f=e.target.files[0];e.target.value='';take(f,add)};
+$('gal-file').onchange=picked(false);$('more-file').onchange=picked(true);
+let stream=null,camAdd=false,camTry=0;
+const camOff=()=>{camTry++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cam').hidden=true;$('shoot').disabled=true};
+const camOn=async add=>{
+ if(ctl||stream)return;const n=++camTry;camAdd=add;$('nocam').hidden=true;
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
+  if(n!==camTry||ctl){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;$('cam').hidden=false;$('video').srcObject=s;$('shoot').focus();
+ }catch{if(n===camTry){$('nocam').hidden=false;$('nocam').scrollIntoView({block:'center'})}}
+};
+$('video').onloadeddata=()=>{$('shoot').disabled=!stream};
+$('cam-btn').onclick=()=>camOn(false);$('more-btn').onclick=()=>camOn(true);$('cam-close').onclick=camOff;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&stream)camOff()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)camOff()});
+$('shoot').onclick=()=>{const v=$('video'),c=document.createElement('canvas');if(!stream||!v.videoWidth)return;
+ c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const add=camAdd;camOff();c.toBlob(b=>take(b,add),'image/jpeg',.92)};
 $('stop').onclick=()=>ctl?.abort();$('retry').onclick=run;
 for(const i of['lo','hi','cost','price'])$(i).oninput=()=>{if(item!==EXAMPLE){item[i]=i==='price'?$(i).value:num($(i).value);store(KEY,hist)}calc()};
 $('gain').oninput=()=>{const g=num($('gain').value);if(g!==null)store(SET,g);calc()};
