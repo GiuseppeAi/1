@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quanto lo pago</title>
-<meta name="claude:search" content="App per mercatini dell'usato: fotografi un oggetto e ottieni il prezzo massimo da pagare per rivenderlo guadagnando. Claude riconosce l'oggetto e cerca i prezzi online; la pagina calcola guadagno, semaforo, controlli da fare e link per verificare. Grande cartello giallo da mercato. Scanner prezzi, calcolatore reselling, flipping.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik:wght@400;500;700&display=swap">
+<meta name="claude:search" content="App per mercatini dell'usato: fotografi un oggetto e ottieni il prezzo massimo da pagare per rivenderlo guadagnando. Claude riconosce l'oggetto e cerca i prezzi online; la pagina calcola guadagno, semaforo, controlli da fare e link per verificare. Aspetto bianco e blu, con il prezzo massimo in grande. Scanner prezzi, calcolatore reselling, flipping.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd426,#231d08);--ink:light-dark(#1c1a14,#fff6d6);--card:light-dark(#fff,#342c10);--sign:light-dark(#fff,#ffd426);--red:light-dark(#c8102e,#ff8074);--line:light-dark(#1c1a1433,#fff6d633);--btn:light-dark(#c8102e,#d3203a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1118);--ink:light-dark(#111,#f2f3f7);--card:light-dark(#f1f1ef,#1f2330);--sign:#1238e0;--line:light-dark(#1113,#fff3);--btn:light-dark(#1238e0,#3458ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
 main{max-width:620px;margin:auto;padding:24px 16px 56px}
-h1{font:400 clamp(34px,10vw,48px)/1.05 "Permanent Marker",Rubik,cursive;margin:0 0 6px}
+h1{letter-spacing:-.02em;font:700 clamp(34px,10vw,48px)/1.05 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px}
 h2{font-size:22px;line-height:1.2;margin:0}
 h3{font-size:17px;margin:26px 0 8px}
 p{margin:0 0 12px}
 small{font-size:14px}
-button,.pick,.go{font:500 17px/1.2 Rubik,system-ui,sans-serif;min-height:48px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;position:relative}
+button,.pick,.go{font:500 17px/1.2 "Space Grotesk",system-ui,sans-serif;min-height:48px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;position:relative}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 .main{background:var(--btn);border-color:var(--btn);color:#fff;font-size:20px;min-height:72px;width:100%}
 .pick:focus-within,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -27,13 +27,13 @@ button,.pick,.go{font:500 17px/1.2 Rubik,system-ui,sans-serif;min-height:48px;bo
 #status p:last-of-type{margin-bottom:12px}
 .head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .head img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
-.sign{background:var(--sign);color:#1c1a14;border-radius:6px;padding:20px 16px 16px;text-align:center;transform:rotate(-1.2deg);box-shadow:0 7px 0 #0003}
-.sign b{display:block;font:400 clamp(76px,25vw,124px)/1.05 "Permanent Marker",Rubik,cursive;color:#c8102e}
+.sign{background:var(--sign);color:#fff;border-radius:16px;padding:20px 16px 16px;text-align:center;}
+.sign b{display:block;letter-spacing:-.03em;font:700 clamp(76px,25vw,124px)/1.05 "Space Grotesk",system-ui,sans-serif}
 .sign b.txt{font-size:clamp(38px,12vw,60px);padding:14px 0}
 .sign span{font-size:18px;font-weight:500}
 .box{background:var(--card);border-radius:12px;padding:16px;margin-top:22px}
 label.f{display:block;font-weight:500}
-.f input{display:block;width:100%;font:500 18px Rubik,system-ui,sans-serif;height:48px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:0 12px;margin-top:4px}
+.f input{display:block;width:100%;font:500 18px "Space Grotesk",system-ui,sans-serif;height:48px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:0 12px;margin-top:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:end}
 #light{margin-top:14px;border-radius:9px;padding:12px 14px;font-weight:500;background:#1c1a14;color:#fff}
 #light.ok{background:#14713d}#light.mid{background:#ffb300;color:#1c1a14}#light.no{background:#b50f29}
@@ -41,9 +41,9 @@ ul{margin:0;padding-left:20px}li{margin:5px 0}
 .rows{list-style:none;padding:0}.rows li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:9px 0;margin:0}
 .rows a{color:inherit;overflow-wrap:anywhere}.rows b{white-space:nowrap}
 .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.links .go{padding:8px 4px;font-size:15px}
-#go{position:sticky;bottom:12px;z-index:2}#info{margin:0 0 20px}#info p{margin:4px 0 12px}#shots{display:flex;gap:8px}#shots img{width:76px;height:76px;object-fit:cover;border-radius:9px}
+#go{position:sticky;bottom:12px;z-index:2}#info:has(textarea:focus) #go{position:static}#note{scroll-margin-block:20px 100px}#info{margin:0 0 20px}#info p{margin:4px 0 12px}#shots{display:flex;gap:8px}#shots img{width:76px;height:76px;object-fit:cover;border-radius:9px}
 fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:500;padding:0;margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:16px;min-height:44px;padding:8px 14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.f textarea{display:block;width:100%;font:16px/1.4 Rubik,system-ui,sans-serif;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:10px 12px;margin-top:4px;resize:vertical}#info label.f{margin:16px 0}textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.f textarea{display:block;width:100%;font:16px/1.4 "Space Grotesk",system-ui,sans-serif;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:10px 12px;margin-top:4px;resize:vertical}#info label.f{margin:16px 0}textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #told{margin-bottom:22px}#told p{margin-bottom:8px}#told p:empty{display:none}#told button{width:100%}
 #nocam{margin:0 0 20px}#nocam b{font-weight:700}
 #cam{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column}
